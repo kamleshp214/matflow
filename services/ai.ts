@@ -2,10 +2,22 @@ import { GoogleGenAI, Type } from "@google/genai";
 import { Customer, Vehicle } from "../types";
 import { MATERIALS, TRIP_UNITS } from "../constants";
 
-// Initialize Gemini
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-
 const MODEL_NAME = "gemini-2.5-flash";
+
+// Lazy initialization to prevent crashes during build/runtime if env is missing
+const getAI = () => {
+  // Safe access to process.env for Vite/Browser environments
+  // @ts-ignore
+  const apiKey = (typeof process !== "undefined" && process.env && process.env.API_KEY) 
+    // @ts-ignore
+    || (import.meta && import.meta.env && import.meta.env.VITE_API_KEY);
+    
+  if (!apiKey) {
+    console.warn("Gemini API Key is missing. AI features will not work.");
+    return null;
+  }
+  return new GoogleGenAI({ apiKey });
+};
 
 interface ParsedTripData {
   date?: string;
@@ -31,6 +43,9 @@ export const aiService = {
     vehicles: Vehicle[]
   ): Promise<ParsedTripData | null> {
     
+    const ai = getAI();
+    if (!ai) return null;
+
     // Prepare context lists for the model to match against
     const customerList = customers.map(c => `${c.name} (ID: ${c.id})`).join(", ");
     const vehicleList = vehicles.map(v => v.number).join(", ");

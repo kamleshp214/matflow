@@ -1,0 +1,7 @@
+{
+  "name": "MatFlow - Material Transport",
+  "description": "Simple, reliable transport business management for tracking trips, JCB jobs, and payments.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
